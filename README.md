@@ -35,6 +35,7 @@ Orchestrator backend (REST + GraphQL + optional WebSocket).
 - [Building & deploying](#building--deploying)
 - [Local Keycloak for OAuth testing](#local-keycloak-for-oauth-testing)
 - [Updating the component library](#updating-the-component-library)
+- [Syncing with upstream](#syncing-with-upstream)
 - [Breaking changes](#breaking-changes)
 - [Contributing](#contributing)
 - [License](#license)
@@ -320,6 +321,28 @@ npm update @orchestrator-ui/tsconfig
 
 See [`update-instructions.md`](./update-instructions.md) for the full
 note.
+
+## Syncing with upstream
+
+This repo is a fork of [example-orchestrator-ui](https://github.com/workfloworchestrator/example-orchestrator-ui).
+The `sync-upstream` skill for [Claude Code](https://claude.com/claude-code) merges upstream changes into it. The skill lives in
+[wired-plan](https://github.com/virge-io/wired-plan) and expects the folder layout from that repo's README. Start Claude Code in `wired-plan`:
+
+```bash
+cd wired/wired-plan
+claude
+```
+
+| Command                                      | What it does                                                               |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| `/sync-upstream status`                      | Show how far each fork is behind and which files conflict; changes nothing |
+| `/sync-upstream cnaas`                       | Sync this repo and its counterpart `wired-orchestrator-cnaas`              |
+| `/sync-upstream wired-orchestrator-ui-cnaas` | Sync only this repo                                                        |
+| `/sync-upstream`                             | Sync all four CNaaS and LSO repos                                          |
+
+The skill works in a separate worktree, so your checkout stays as it is. It opens a pull request per repo and merges only
+after CI is green and you agree. Merge these pull requests with a merge commit: a squash or rebase makes the next sync
+repeat the same conflicts.
 
 ## Breaking changes
 
