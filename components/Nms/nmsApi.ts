@@ -74,6 +74,15 @@ export type NmsJob = {
     ticket_ref: string | null;
 };
 
+/** The reason the API gives, or else the HTTP status. */
+const errorMessage = async (response: Response): Promise<string> => {
+    const body = await response.json().catch(() => undefined);
+    const reason = body?.validation_errors?.[0]?.msg ?? body?.detail;
+    return typeof reason === 'string'
+        ? reason
+        : `${response.status} ${response.statusText}`;
+};
+
 /** Returns a fetch function for the /api/nms router (same origin as the orchestrator REST API). */
 export const useNmsFetch = () => {
     const { orchestratorApiBaseUrl } = useContext(OrchestratorConfigContext);
@@ -95,7 +104,7 @@ export const useNmsFetch = () => {
                 },
             );
             if (!response.ok) {
-                throw new Error(`${response.status} ${response.statusText}`);
+                throw new Error(await errorMessage(response));
             }
             return response.json() as Promise<T>;
         },

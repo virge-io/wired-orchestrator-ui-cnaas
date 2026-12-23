@@ -24,6 +24,7 @@ import {
     WfoErrorMonitoring,
     WfoErrorMonitoringProvider,
     WfoLogoSpinner,
+    WfoMenuItemLink,
     WfoPageTemplate,
     WfoToastsList,
     emptyOrchestratorConfig,
@@ -42,20 +43,41 @@ type AppOwnProps = { orchestratorConfig: OrchestratorConfig };
 const addMenuItems = (
     defaultMenuItems: EuiSideNavItemType<object>[],
 ): EuiSideNavItemType<object>[] => {
-    const goTo = (href: string) => (e: React.MouseEvent) => {
-        e.preventDefault();
-        Router.push(href);
+    const { pathname } = Router;
+    const nmsItem = (id: string, name: string, path: string) => {
+        const isSelected =
+            pathname === path ||
+            (path === '/nms' && pathname.startsWith('/nms/switches'));
+        return {
+            id,
+            name,
+            href: path,
+            isSelected,
+            renderItem: () => (
+                <WfoMenuItemLink
+                    path={path}
+                    translationString={name}
+                    isSelected={isSelected}
+                    isSubItem
+                />
+            ),
+        };
     };
-    const nmsItem = (id: string, name: string, href: string) => ({
-        id,
-        name,
-        href,
-        onClick: goTo(href),
-    });
     return [
         ...defaultMenuItems,
         {
-            ...nmsItem('nms', 'NMS', '/nms'),
+            id: 'nms',
+            name: 'NMS',
+            href: '/nms',
+            // The side nav only shows the sub items of a selected item
+            isSelected: pathname.startsWith('/nms'),
+            renderItem: () => (
+                <WfoMenuItemLink
+                    path="/nms"
+                    translationString="NMS"
+                    hasSubItems
+                />
+            ),
             items: [
                 nmsItem('nms-switches', 'Switches', '/nms'),
                 nmsItem('nms-discovered', 'Discovered', '/nms/discovered'),
