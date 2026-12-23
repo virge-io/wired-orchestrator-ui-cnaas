@@ -91,7 +91,13 @@ const interfaceColumns: NmsTableColumn<NmsInterface>[] = [
         name: 'Admin',
         render: (enabled: boolean) => (enabled ? 'enabled' : 'disabled'),
     },
-    { field: 'speed', name: 'Speed' },
+    {
+        field: 'speed',
+        name: 'Speed (Mbit/s)',
+        // NAPALM reports -1 when the speed is unknown
+        render: (speed: number | null) =>
+            speed !== null && speed >= 0 ? speed : '-',
+    },
     { field: 'description', name: 'Description' },
 ];
 
@@ -166,7 +172,11 @@ export const NmsSwitchDetailPage = () => {
                 <>
                     <EuiSpacer />
                     <NmsTable
-                        items={live.interfaces}
+                        items={[...live.interfaces].sort((a, b) =>
+                            a.name.localeCompare(b.name, undefined, {
+                                numeric: true,
+                            }),
+                        )}
                         columns={interfaceColumns}
                         tableLayout="auto"
                     />

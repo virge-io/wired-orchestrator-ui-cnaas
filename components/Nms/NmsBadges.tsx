@@ -9,6 +9,7 @@ const CNAAS_STATE_COLORS: Record<string, string> = {
     DHCP_BOOT: 'default',
     PRE_CONFIGURED: 'default',
     UNMANAGED: 'danger',
+    UNREACHABLE: 'danger',
 };
 
 export const CnaasStateBadge = ({ state }: { state?: string | null }) =>

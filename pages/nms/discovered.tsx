@@ -19,26 +19,31 @@ import {
 } from '@/components/Nms';
 
 export const NmsDiscoveredPage = () => {
-    const { data, error, isLoading } =
-        useNmsQuery<NmsDiscovered[]>('/discovered');
+    const { data, error, isLoading } = useNmsQuery<NmsDiscovered[]>(
+        '/discovered',
+        10000,
+    );
     const nmsFetch = useNmsFetch();
     const { showToastMessage } = useShowToastMessage();
     const [starting, setStarting] = useState<number>();
+    // CNaaS keeps a device DISCOVERED until its init is done, so remember which ones were started
+    const [started, setStarted] = useState<number[]>([]);
 
     const startZtp = (device: NmsDiscovered) => {
         setStarting(device.cnaas_id);
         nmsFetch<{ process_id: string }>(`/discovered/${device.cnaas_id}/ztp`, {
             method: 'POST',
         })
-            .then(({ process_id }) =>
+            .then(({ process_id }) => {
+                setStarted((ids) => [...ids, device.cnaas_id]);
                 showToastMessage(
                     ToastTypes.SUCCESS,
                     <Link href={`/workflows/${process_id}`}>
                         View ztp_switch process
                     </Link>,
                     `ZTP started for ${device.hostname}`,
-                ),
-            )
+                );
+            })
             .catch((e: Error) =>
                 showToastMessage(ToastTypes.ERROR, e.message, 'ZTP failed'),
             )
@@ -72,11 +77,16 @@ export const NmsDiscoveredPage = () => {
             render: (device: NmsDiscovered) => (
                 <EuiButton
                     size="s"
-                    isDisabled={!device.matched_subscription_id}
+                    isDisabled={
+                        !device.matched_subscription_id ||
+                        started.includes(device.cnaas_id)
+                    }
                     isLoading={starting === device.cnaas_id}
                     onClick={() => startZtp(device)}
                 >
-                    Start ZTP
+                    {started.includes(device.cnaas_id)
+                        ? 'ZTP started'
+                        : 'Start ZTP'}
                 </EuiButton>
             ),
         },
@@ -84,7 +94,10 @@ export const NmsDiscoveredPage = () => {
 
     return (
         <>
-            <EuiPageHeader pageTitle="Discovered devices" />
+            <EuiPageHeader
+                pageTitle="Discovered devices"
+                description="Refreshes every 10s"
+            />
             <EuiSpacer />
             <NmsError error={error} />
             <NmsTable
